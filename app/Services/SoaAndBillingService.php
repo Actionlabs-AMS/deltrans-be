@@ -764,7 +764,7 @@ class SoaAndBillingService extends BaseService
             FinancialDocumentCsvHelper::writeBlankRow($handle);
             FinancialDocumentCsvHelper::writeSectionTitle($handle, 'Transactions');
 
-            $headers = $data['transactionColumns']->pluck('name')->all();
+            $headers = $this->orderTransactionColumnsForCsv($data['transactionColumns'])->pluck('name')->all();
             $rows = [];
             foreach ($data['transactionData'] as $row) {
                 $line = [];
@@ -1440,7 +1440,7 @@ class SoaAndBillingService extends BaseService
             ]);
             FinancialDocumentCsvHelper::writeBlankRow($handle);
             FinancialDocumentCsvHelper::writeSectionTitle($handle, 'Transactions');
-            $headers = $soaData['transactionColumns']->pluck('name')->all();
+            $headers = $this->orderTransactionColumnsForCsv($soaData['transactionColumns'])->pluck('name')->all();
             $rows = [];
             foreach ($soaData['transactionData'] as $row) {
                 $line = [];
@@ -1506,6 +1506,27 @@ class SoaAndBillingService extends BaseService
         FinancialDocumentCsvHelper::writeKeyValueRows($handle, [
             ['GRAND TOTAL', 'PHP ' . number_format($data['grandTotal'], 2, '.', ',')],
         ]);
+    }
+
+    /**
+     * Keep the PDF/API transaction order unchanged while placing the booking
+     * reference at the end of SOA CSV transaction tables.
+     */
+    private function orderTransactionColumnsForCsv(\Illuminate\Support\Collection $transactionColumns): \Illuminate\Support\Collection
+    {
+        $bookingHeaders = ['booking number', 'booking no'];
+        $bookingColumn = $transactionColumns->first(function ($column) use ($bookingHeaders) {
+            return in_array(strtolower(trim((string) ($column->name ?? ''))), $bookingHeaders, true);
+        });
+        $orderedColumns = $transactionColumns->reject(function ($column) use ($bookingHeaders) {
+            return in_array(strtolower(trim((string) ($column->name ?? ''))), $bookingHeaders, true);
+        })->values();
+
+        if ($bookingColumn !== null) {
+            $orderedColumns->push($bookingColumn);
+        }
+
+        return $orderedColumns;
     }
 
     /**

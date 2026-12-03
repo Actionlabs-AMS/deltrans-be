@@ -165,6 +165,47 @@ class SoaAndBillingSoaTransactionDataTest extends TestCase
         $this->assertSame('Amount', $result->get(2)->name);
     }
 
+    private function invokeOrderTransactionColumnsForCsv(Collection $transactionColumns): Collection
+    {
+        $service = app(SoaAndBillingService::class);
+        $method = new ReflectionMethod(SoaAndBillingService::class, 'orderTransactionColumnsForCsv');
+        $method->setAccessible(true);
+
+        return $method->invoke($service, $transactionColumns);
+    }
+
+    public function test_csv_moves_booking_number_to_last_without_changing_other_column_order(): void
+    {
+        $columns = collect([
+            (object) ['id' => 9, 'name' => 'Booking Number'],
+            (object) ['id' => 2, 'name' => 'Date'],
+            (object) ['id' => 3, 'name' => 'Amount'],
+            (object) ['id' => 4, 'name' => 'Vessel'],
+        ]);
+
+        $result = $this->invokeOrderTransactionColumnsForCsv($columns);
+
+        $this->assertSame(
+            ['Date', 'Amount', 'Vessel', 'Booking Number'],
+            $result->pluck('name')->all()
+        );
+    }
+
+    public function test_csv_recognizes_booking_no_alias_and_keeps_it_as_the_only_last_booking_column(): void
+    {
+        $bookingColumn = (object) ['id' => 9, 'name' => 'Booking No'];
+        $columns = collect([
+            (object) ['id' => 2, 'name' => 'Date'],
+            $bookingColumn,
+            (object) ['id' => 3, 'name' => 'Amount'],
+        ]);
+
+        $result = $this->invokeOrderTransactionColumnsForCsv($columns);
+
+        $this->assertSame(['Date', 'Amount', 'Booking No'], $result->pluck('name')->all());
+        $this->assertSame($bookingColumn, $result->last());
+    }
+
     public function test_booking_number_maps_reference_number(): void
     {
         $booking = new Booking();
