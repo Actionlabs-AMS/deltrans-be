@@ -163,7 +163,7 @@ class SoaAndBillingController extends BaseController
      * @OA\Post(
      *     path="/api/soa/generate",
      *     summary="Generate a new statement of account",
-     *     description="Creates a Statement of Account. The generated SOA PDF/CSV transaction table always starts with Booking Number (bookings.reference_number), even if that column is not in the shipping line template.",
+     *     description="Creates a Statement of Account. Booking Number (bookings.reference_number) is always included even if absent from the shipping line template: first in the PDF transaction table and last in the CSV transaction table.",
      *     tags={"SOA and Billing Management"},
      *     security={{"sanctum": {}}},
      *     @OA\RequestBody(required=true, @OA\JsonContent(ref="#/components/schemas/SoaAndBillingGenerateInput")),
@@ -477,7 +477,7 @@ class SoaAndBillingController extends BaseController
      * @OA\Get(
      *     path="/api/soa/{id}/download-csv",
      *     summary="Download Statement of Account CSV (document content)",
-     *     description="CSV export with the same content as the SOA PDF download (header, transaction lines, totals). The transaction table always starts with Booking Number.",
+     *     description="CSV export with the same content as the SOA PDF download (header, transaction lines, totals). Booking Number is the last transaction column.",
      *     tags={"SOA and Billing Management"},
      *     security={{"sanctum": {}}},
      *     @OA\Parameter(name="id", in="path", required=true, description="SOA ID (Statement of Account ID)", @OA\Schema(type="integer")),
@@ -765,7 +765,7 @@ class SoaAndBillingController extends BaseController
      * @OA\Post(
      *     path="/api/soa-and-billing/generate",
      *     summary="Generate SOA and Billing Statement in one request",
-     *     description="Combined endpoint: creates Statement of Account first, then Billing Statement linked to it. One request body with SOA + Billing fields. The generated SOA PDF/CSV transaction table always starts with Booking Number (bookings.reference_number).",
+     *     description="Combined endpoint: creates Statement of Account first, then Billing Statement linked to it. One request body with SOA + Billing fields. Booking Number (bookings.reference_number) is first in the generated SOA PDF transaction table and last in the CSV transaction table.",
      *     tags={"SOA and Billing Management"},
      *     security={{"sanctum": {}}},
      *     @OA\RequestBody(required=true, @OA\JsonContent(
@@ -865,7 +865,7 @@ class SoaAndBillingController extends BaseController
      * @OA\Get(
      *     path="/api/soa/{id}/download-billing-and-soa-csv",
      *     summary="Download Billing + SOA combined CSV (document content)",
-     *     description="CSV export with the same content as the combined Billing + SOA PDF: billing section then SOA section. The SOA transaction table always starts with Booking Number. Uses SOA ID.",
+     *     description="CSV export with the same content as the combined Billing + SOA PDF: billing section then SOA section. Booking Number is the last SOA transaction column. Uses SOA ID.",
      *     tags={"SOA and Billing Management"},
      *     security={{"sanctum": {}}},
      *     @OA\Parameter(name="id", in="path", required=true, description="SOA ID (Statement of Account ID)", @OA\Schema(type="integer")),

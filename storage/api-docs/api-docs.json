@@ -18053,7 +18053,7 @@
                     "SOA and Billing Management"
                 ],
                 "summary": "Generate a new statement of account",
-                "description": "Creates a Statement of Account. The generated SOA PDF/CSV transaction table always starts with Booking Number (bookings.reference_number), even if that column is not in the shipping line template.",
+                "description": "Creates a Statement of Account. Booking Number (bookings.reference_number) is always included even if absent from the shipping line template: first in the PDF transaction table and last in the CSV transaction table.",
                 "operationId": "6b83cd544e242ba105361182489af25f",
                 "requestBody": {
                     "required": true,
@@ -18570,7 +18570,7 @@
                     "SOA and Billing Management"
                 ],
                 "summary": "Download Statement of Account CSV (document content)",
-                "description": "CSV export with the same content as the SOA PDF download (header, transaction lines, totals). The transaction table always starts with Booking Number.",
+                "description": "CSV export with the same content as the SOA PDF download (header, transaction lines, totals). Booking Number is the last transaction column.",
                 "operationId": "4bf7f0d390946cea1b83d0ff36eec04e",
                 "parameters": [
                     {
@@ -19156,7 +19156,7 @@
                     "SOA and Billing Management"
                 ],
                 "summary": "Generate SOA and Billing Statement in one request",
-                "description": "Combined endpoint: creates Statement of Account first, then Billing Statement linked to it. One request body with SOA + Billing fields. The generated SOA PDF/CSV transaction table always starts with Booking Number (bookings.reference_number).",
+                "description": "Combined endpoint: creates Statement of Account first, then Billing Statement linked to it. One request body with SOA + Billing fields. Booking Number (bookings.reference_number) is first in the generated SOA PDF transaction table and last in the CSV transaction table.",
                 "operationId": "24fbbd13fc5b35edad977ec717e7995a",
                 "requestBody": {
                     "required": true,
@@ -19328,7 +19328,7 @@
                     "SOA and Billing Management"
                 ],
                 "summary": "Download Billing + SOA combined CSV (document content)",
-                "description": "CSV export with the same content as the combined Billing + SOA PDF: billing section then SOA section. The SOA transaction table always starts with Booking Number. Uses SOA ID.",
+                "description": "CSV export with the same content as the combined Billing + SOA PDF: billing section then SOA section. Booking Number is the last SOA transaction column. Uses SOA ID.",
                 "operationId": "b354be6b2754d47302abb0d59a5ab8d0",
                 "parameters": [
                     {
